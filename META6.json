@@ -16,6 +16,7 @@
   "provides": {
     "REPL::LaTeX":             "lib/REPL/LaTeX.rakumod",
     "REPL::LaTeX::Symbols":    "lib/REPL/LaTeX/Symbols.rakumod",
+    "REPL::LaTeX::Emoji":      "lib/REPL/LaTeX/Emoji.rakumod",
     "REPL::LaTeX::Completer":  "lib/REPL/LaTeX/Completer.rakumod",
     "REPL::LaTeX::Plugin":     "lib/REPL/LaTeX/Plugin.rakumod",
     "REPL::LaTeX::LineEditor": "lib/REPL/LaTeX/LineEditor.rakumod",

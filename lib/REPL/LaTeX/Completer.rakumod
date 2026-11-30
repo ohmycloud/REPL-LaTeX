@@ -53,13 +53,9 @@ method extract-token(Str:D $line, Int:D $pos = $line.chars --> Pair) {
     # Avoid colliding with Raku's built-in \c[...] Unicode name escape
     return Nil if $before ~~ / '\\c[' <-[\]]>* $ /;
 
-    # Match:
-    #   1) Superscript / subscript sequences: \^2, \^123, \^n+1, \_2, \_i
-    #   2) Fraction shorthands: \1/2, \3/4
-    #   3) Standard LaTeX commands: \alpha, \guillemotleft, \bbR
-    if $before ~~ / ( '\\' [ <[ ^ _ ]> <[ A..Z a..z 0..9 + \- = ( ) ]>+
-                           | <[ 0..9 ]>+ '/' <[ 0..9 ]>+
-                           | <[ A..Z a..z ]>+ ] ) $ / {
+    # Match any Julia-compatible LaTeX or Emoji abbreviation:
+    #   e.g. \alpha, \^2, \^123, \^alpha, \_2, \1/8, \bfA, \bbR, \scrH, \:smile:, \:+1:
+    if $before ~~ / ( '\\' <[ ! ( ) + \- / 0..9 : < = > A..Z ^ _ a..z ]>+ ) $ / {
         my $token = ~$0;
         my $start = $clamped - $token.chars;
         return $start => $token;
@@ -90,9 +86,10 @@ method complete(Str:D $line, Int:D $pos = $line.chars --> Result) {
         );
     }
 
-    # 2. Prefix match (skip if shorter than min-prefix-chars after '\')
+    # 2. Prefix match (skip if shorter than min-prefix-chars after '\' or '\:')
+    my $prefix-len = $token.starts-with('\:') ?? $token.chars - 2 !! $token.chars - 1;
     return Result.new(:$start, end => $clamped, :$token)
-        if $token.chars - 1 < $!min-prefix-chars;
+        if $prefix-len < $!min-prefix-chars;
 
     my @matches = prefix-matches($token, extra => %!extra-symbols);
     return Result.new(:$start, end => $clamped, :$token) unless @matches;

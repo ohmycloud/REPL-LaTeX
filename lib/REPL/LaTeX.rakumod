@@ -1,4 +1,5 @@
 use REPL::LaTeX::Symbols;
+use REPL::LaTeX::Emoji;
 use REPL::LaTeX::Completer;
 use REPL::LaTeX::Plugin;
 use REPL::LaTeX::LineEditor;
@@ -9,6 +10,7 @@ module REPL::LaTeX:ver<0.1.0> { }
 sub EXPORT {
     Map.new:
         '%LATEX-SYMBOLS'        => %LATEX-SYMBOLS,
+        '%EMOJI-SYMBOLS'        => %EMOJI-SYMBOLS,
         '%SUPERSCRIPTS'         => %SUPERSCRIPTS,
         '%SUBSCRIPTS'           => %SUBSCRIPTS,
         '&convert-script'       => &convert-script,

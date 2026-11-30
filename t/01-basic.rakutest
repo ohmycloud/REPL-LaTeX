@@ -3,7 +3,7 @@ use REPL::LaTeX;
 use REPL::LaTeX::Completer;
 use REPL::LaTeX::RawEditor;
 
-plan 41;
+plan 56;
 
 # 1. Exact LaTeX symbol lookup
 is lookup-latex-symbol('\^2'), '²', '\^2 => ²';
@@ -98,3 +98,26 @@ $sh.backspace;
 is $sh.mode, 'shell', '1st Backspace on empty shell line stays in shell mode';
 $sh.backspace;
 is $sh.mode, 'raku', '2nd Backspace on empty shell line returns to raku mode';
+
+# 8. Extended Julia Unicode Input symbol coverage
+ok %LATEX-SYMBOLS.elems >= 2500, "full Julia symbol table loaded ({%LATEX-SYMBOLS.elems} entries)";
+is lookup-latex-symbol('\bfA'), '𝐀', 'bold \bfA => 𝐀';
+is lookup-latex-symbol('\itx'), '𝑥', 'italic \itx => 𝑥';
+is lookup-latex-symbol('\scrH'), 'ℋ', 'script \scrH => ℋ';
+is lookup-latex-symbol('\frakg'), '𝔤', 'fraktur \frakg => 𝔤';
+is lookup-latex-symbol('\^alpha'), 'ᵅ', 'Greek superscript \^alpha => ᵅ';
+is lookup-latex-symbol('\_beta'), 'ᵦ', 'Greek subscript \_beta => ᵦ';
+is-deeply latex-completion('my $x = \bfzero', 15), ('my $x = 𝟎',),
+    'Completer expands Julia bold digit \bfzero => 𝟎';
+is-deeply latex-completion('say \1/8', 8), ('say ⅛',),
+    'Completer expands Julia fraction \1/8 => ⅛';
+
+# 9. Julia Emoji symbol coverage (\:name:)
+ok %EMOJI-SYMBOLS.elems >= 1900, "full Julia emoji table loaded ({%EMOJI-SYMBOLS.elems} entries)";
+is lookup-latex-symbol('\:butterfly:'), '🦋', '\:butterfly: => 🦋';
+is lookup-latex-symbol('\:rocket:'), '🚀', '\:rocket: => 🚀';
+is lookup-latex-symbol('\:+1:'), '👍', '\:+1: => 👍';
+is-deeply latex-completion('say "\:butterfl', 15), ('say "🦋',),
+    'unique emoji prefix \:butterfl expands directly to 🦋';
+ok '\:butterfly:' ∈ reverse-lookup('🦋'),
+    'reverse-lookup finds \:butterfly: for 🦋';
