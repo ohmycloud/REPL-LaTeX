@@ -1,0 +1,30 @@
+{
+  "raku": "6.d",
+  "name": "REPL::LaTeX",
+  "version": "0.1.0",
+  "description": "Julia-style LaTeX-abbreviation Unicode Tab completion for Raku REPLs",
+  "authors": [
+    "ohmycloudy@gmail.com"
+  ],
+  "license": "Artistic-2.0",
+  "depends": [],
+  "suggests": [
+    "REPL",
+    "Linenoise",
+    "Readline"
+  ],
+  "provides": {
+    "REPL::LaTeX":             "lib/REPL/LaTeX.rakumod",
+    "REPL::LaTeX::Symbols":    "lib/REPL/LaTeX/Symbols.rakumod",
+    "REPL::LaTeX::Completer":  "lib/REPL/LaTeX/Completer.rakumod",
+    "REPL::LaTeX::Plugin":     "lib/REPL/LaTeX/Plugin.rakumod",
+    "REPL::LaTeX::LineEditor": "lib/REPL/LaTeX/LineEditor.rakumod",
+    "REPL::LaTeX::RawEditor":  "lib/REPL/LaTeX/RawEditor.rakumod"
+  },
+  "tags": [
+    "REPL",
+    "LaTeX",
+    "Unicode",
+    "completion"
+  ]
+}

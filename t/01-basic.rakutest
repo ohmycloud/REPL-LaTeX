@@ -1,0 +1,100 @@
+use Test;
+use REPL::LaTeX;
+use REPL::LaTeX::Completer;
+use REPL::LaTeX::RawEditor;
+
+plan 41;
+
+# 1. Exact LaTeX symbol lookup
+is lookup-latex-symbol('\^2'), '²', '\^2 => ²';
+is lookup-latex-symbol('\_2'), '₂', '\_2 => ₂';
+is lookup-latex-symbol('\^123'), '¹²³', 'multi-char superscript \^123 => ¹²³';
+is lookup-latex-symbol('\_10'), '₁₀', 'multi-char subscript \_10 => ₁₀';
+is lookup-latex-symbol('\guillemotleft'), '«', '\guillemotleft => «';
+is lookup-latex-symbol('\guillemotright'), '»', '\guillemotright => »';
+is lookup-latex-symbol('\alpha'), 'α', '\alpha => α';
+is lookup-latex-symbol('\in'), '∈', '\in => ∈';
+
+# 2. lizmat/REPL :additional-completions contract: ($line, $pos) -> List
+is-deeply latex-completion('say 1\^2', 8), ('say 1²',),
+    'replaces \^2 at end of line';
+is-deeply latex-completion('say \guillemotleft foo', 18), ('say « foo',),
+    'replaces \guillemotleft mid-line while preserving suffix';
+is-deeply latex-completion('say "\c[love', 12), (),
+    'does not interfere with Raku \c[...] Unicode name completion';
+
+# 3. Prefix matching (unique vs multiple)
+my $c = REPL::LaTeX::Completer.new;
+my $unique = $c.complete('my $x = \guillemotl', 19);
+ok $unique.exact, 'unique prefix expands directly to Unicode by default';
+is-deeply $unique.lines, ['my $x = «'], 'unique prefix line replacement';
+
+my $multi = $c.complete('say \guillemot', 14);
+nok $multi.exact, 'ambiguous prefix returns candidate commands';
+is-deeply $multi.candidates, ['\guillemotleft', '\guillemotright'],
+    'ambiguous prefix lists both guillemot candidates';
+
+# 4. Reverse lookup (Julia `?α` style)
+my @rev = reverse-lookup('«');
+ok '\guillemotleft' ∈ @rev, 'reverse-lookup finds \guillemotleft for «';
+
+# 5. Built-in RawEditor keystroke & Tab completion tests
+my $ed = REPL::LaTeX::RawEditor.new;
+$ed.insert('\guillemotright');
+my @cands = $ed.handle-tab;
+is @cands.elems, 0, 'Tab on \guillemotright resolves unambiguously';
+is $ed.buffer, '»', 'RawEditor replaces \guillemotright with » on Tab';
+is $ed.pos, 1, 'cursor moves right after »';
+
+$ed.reset-line;
+$ed.insert('1²3');
+$ed.backspace;
+is $ed.buffer, '1²', 'Unicode backspace deletes 3';
+$ed.backspace;
+is $ed.buffer, '1', 'Unicode backspace deletes ² as a single grapheme';
+
+$ed.reset-line;
+$ed.insert('\guillemot');
+is-deeply $ed.handle-tab, ('\guillemotleft', '\guillemotright'),
+    'Tab on ambiguous \guillemot returns both candidates';
+
+# 6. Multi-line completeness detection (for pasted blocks like `class Circle { ... }`)
+ok  is-incomplete(q[class Circle {]), 'unclosed class block is incomplete';
+ok  is-incomplete("class Circle \{\n    has \$.radius;\n    method area \{ π * \$.radius² }"),
+    'nested closed method inside unclosed class is still incomplete';
+nok is-incomplete("class Circle \{\n    has \$.radius;\n    method area \{ π * \$.radius² }\n}"),
+    'balanced class block is complete';
+nok is-incomplete(q[say "unmatched { inside string"]),
+    'brace inside string does not trigger incomplete';
+nok is-incomplete(q[say 42 # comment with {]),
+    'brace inside comment does not trigger incomplete';
+ok  is-incomplete(q[say "unclosed string]),
+    'unclosed double-quoted string is incomplete';
+ok  is-incomplete(q[say q:to/END/;]),
+    'RakuAST detects unclosed heredoc q:to/END/';
+ok  is-incomplete(q[(1..5) ==>]),
+    'RakuAST detects trailing infix operator ==>';
+ok  is-incomplete(q[my $x = 1 +]),
+    'RakuAST detects trailing binary +';
+ok  is-incomplete(q[say /foo bar]),
+    'RakuAST detects unclosed regex';
+nok is-incomplete(q[say q[nested [brackets] inside q]]),
+    'RakuAST handles nested q[...] delimiters';
+nok is-incomplete(q[say 1 2;]),
+    'RakuAST does not treat real syntax error (Two terms in a row) as incomplete';
+
+# 7. Julia-style shell mode (`;` to enter, Backspace x2 on empty line to exit)
+my $sh = REPL::LaTeX::RawEditor.new;
+is $sh.mode, 'raku', 'starts in raku mode';
+$sh.insert('my $x = 1');
+nok $sh.handle-semicolon, '; on non-empty line does not switch to shell mode';
+is $sh.buffer, 'my $x = 1;', '; is appended normally to non-empty line';
+
+$sh.reset-line;
+ok $sh.handle-semicolon, '; on empty line switches to shell mode';
+is $sh.mode, 'shell', 'mode is now shell';
+
+$sh.backspace;
+is $sh.mode, 'shell', '1st Backspace on empty shell line stays in shell mode';
+$sh.backspace;
+is $sh.mode, 'raku', '2nd Backspace on empty shell line returns to raku mode';
