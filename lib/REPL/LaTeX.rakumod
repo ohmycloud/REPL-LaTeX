@@ -4,7 +4,7 @@ use REPL::LaTeX::Completer;
 use REPL::LaTeX::Plugin;
 use REPL::LaTeX::LineEditor;
 
-module REPL::LaTeX:ver<0.1.0> { }
+module REPL::LaTeX:ver<0.1.1> { }
 
 #| Re-export core symbols, completer helpers, lizmat/REPL plugin, and REPL runner.
 sub EXPORT {

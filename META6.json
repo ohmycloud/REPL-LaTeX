@@ -7,7 +7,7 @@
   "authors": [
     "ohmycloudy@gmail.com"
   ],
-  "support": {"source": "https://github.com/ugexe/zef.git"},
+  "support": {"source": "https://github.com/ohmycloud/REPL-LaTeX.git"},
   "license": "Artistic-2.0",
   "depends": [],
   "suggests": [
