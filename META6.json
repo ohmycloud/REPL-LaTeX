@@ -1,7 +1,7 @@
 {
   "raku": "6.d",
   "name": "REPL::LaTeX",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Julia-style LaTeX-abbreviation Unicode Tab completion for Raku REPLs",
   "auth": "zef:ohmycloudy",
   "authors": [
