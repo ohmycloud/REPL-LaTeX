@@ -1,33 +1,39 @@
 {
-  "raku": "6.d",
-  "name": "REPL::LaTeX",
-  "version": "0.1.1",
-  "description": "Julia-style LaTeX-abbreviation Unicode Tab completion for Raku REPLs",
   "auth": "zef:ohmycloudy",
   "authors": [
     "ohmycloudy@gmail.com"
   ],
-  "support": {"source": "https://github.com/ohmycloud/REPL-LaTeX.git"},
+  "depends": [
+  ],
+  "description": "Julia-style LaTeX-abbreviation Unicode Tab completion for Raku REPLs",
   "license": "Artistic-2.0",
-  "depends": [],
+  "name": "REPL::LaTeX",
+  "provides": {
+    "REPL::LaTeX": "lib/REPL/LaTeX.rakumod",
+    "REPL::LaTeX::Completer": "lib/REPL/LaTeX/Completer.rakumod",
+    "REPL::LaTeX::Emoji": "lib/REPL/LaTeX/Emoji.rakumod",
+    "REPL::LaTeX::LineEditor": "lib/REPL/LaTeX/LineEditor.rakumod",
+    "REPL::LaTeX::Plugin": "lib/REPL/LaTeX/Plugin.rakumod",
+    "REPL::LaTeX::RawEditor": "lib/REPL/LaTeX/RawEditor.rakumod",
+    "REPL::LaTeX::Symbols": "lib/REPL/LaTeX/Symbols.rakumod",
+    "Result": "lib/REPL/LaTeX/Completer.rakumod"
+  },
+  "raku": "6.d",
+  "resources": [
+  ],
   "suggests": [
     "REPL",
     "Linenoise",
     "Readline"
   ],
-  "provides": {
-    "REPL::LaTeX":             "lib/REPL/LaTeX.rakumod",
-    "REPL::LaTeX::Symbols":    "lib/REPL/LaTeX/Symbols.rakumod",
-    "REPL::LaTeX::Emoji":      "lib/REPL/LaTeX/Emoji.rakumod",
-    "REPL::LaTeX::Completer":  "lib/REPL/LaTeX/Completer.rakumod",
-    "REPL::LaTeX::Plugin":     "lib/REPL/LaTeX/Plugin.rakumod",
-    "REPL::LaTeX::LineEditor": "lib/REPL/LaTeX/LineEditor.rakumod",
-    "REPL::LaTeX::RawEditor":  "lib/REPL/LaTeX/RawEditor.rakumod"
+  "support": {
+    "source": "https://github.com/ohmycloud/REPL-LaTeX.git"
   },
   "tags": [
     "REPL",
     "LaTeX",
     "Unicode",
     "completion"
-  ]
+  ],
+  "version": "0.1.1"
 }
