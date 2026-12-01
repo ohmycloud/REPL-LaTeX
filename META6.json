@@ -3,8 +3,9 @@
   "name": "REPL::LaTeX",
   "version": "0.1.0",
   "description": "Julia-style LaTeX-abbreviation Unicode Tab completion for Raku REPLs",
+  "auth": "zef:ohmycloudy",
   "authors": [
-    "zef:ohmycloudy"
+    "ohmycloudy@gmail.com"
   ],
   "support": {"source": "https://github.com/ugexe/zef.git"},
   "license": "Artistic-2.0",
